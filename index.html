@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS Prep — Mock Test Studio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --paper:#F1EEE4;
+    --paper-line:#C9C2AE;
+    --ink:#1C2B39;
+    --navy:#2B4570;
+    --navy-soft:#3E5A85;
+    --red:#B3402F;
+    --olive:#4C6444;
+    --card:#FBF9F3;
+    --shadow: 0 1px 0 rgba(28,43,57,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size: 100% 2.1em;
+    background-attachment:local;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:28px 20px 80px;}
+
+  header.top{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px; margin-bottom:6px;
+  }
+  header.top .title{
+    font-family:'Spectral', serif; font-weight:700; font-size:1.9rem; letter-spacing:0.2px;
+  }
+  header.top .title small{
+    display:block; font-family:'IBM Plex Mono', monospace; font-weight:500;
+    font-size:0.62rem; letter-spacing:2px; text-transform:uppercase; color:var(--navy-soft); margin-bottom:4px;
+  }
+  #clock{
+    font-family:'IBM Plex Mono', monospace; font-size:1.6rem; font-weight:600;
+    color:var(--red); min-width:90px; text-align:right;
+  }
+  #clock.hidden{visibility:hidden;}
+
+  nav.tabs{
+    display:flex; gap:4px; margin:18px 0 22px; flex-wrap:wrap;
+  }
+  nav.tabs button{
+    font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:1px; text-transform:uppercase;
+    background:#E4DFCF; color:var(--ink); border:1px solid var(--ink); border-bottom:none;
+    padding:9px 16px 8px; cursor:pointer; border-radius:6px 6px 0 0; position:relative; top:1px;
+  }
+  nav.tabs button.active{ background:var(--card); font-weight:600; }
+  nav.tabs button:hover{ background:#EFE9D8; }
+
+  section.panel{ display:none; background:var(--card); border:1px solid var(--ink); border-radius:0 6px 6px 6px; padding:26px 28px; box-shadow:var(--shadow);}
+  section.panel.active{display:block;}
+
+  h2{font-family:'Spectral',serif; font-size:1.35rem; margin:0 0 4px;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace; font-size:0.68rem; letter-spacing:2px; text-transform:uppercase; color:var(--navy-soft); margin:0 0 14px;}
+  p.lead{margin-top:0; color:#3a4757;}
+
+  /* HOME */
+  .score-strip{display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:var(--ink); border:1px solid var(--ink); border-radius:6px; overflow:hidden; margin:18px 0 26px;}
+  .score-cell{background:var(--card); padding:14px 8px; text-align:center;}
+  .score-cell .k{font-family:'IBM Plex Mono',monospace; font-size:0.62rem; letter-spacing:1px; text-transform:uppercase; color:var(--navy-soft);}
+  .score-cell .v{font-family:'Spectral',serif; font-weight:700; font-size:1.5rem; margin-top:4px;}
+  .score-cell.overall{background:var(--navy); color:#fff;}
+  .score-cell.overall .k{color:#c8d3e4;}
+
+  .card-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:8px;}
+  .skill-card{border:1px solid var(--paper-line); border-radius:8px; padding:16px 18px; background:#fff; cursor:pointer; transition:.15s;}
+  .skill-card:hover{border-color:var(--navy); transform:translateY(-1px);}
+  .skill-card h3{font-family:'Spectral',serif; margin:0 0 4px; font-size:1.05rem;}
+  .skill-card p{margin:0; font-size:0.85rem; color:#5a6675;}
+  .skill-card .tag{display:inline-block; margin-top:8px; font-family:'IBM Plex Mono',monospace; font-size:0.62rem; letter-spacing:1px; text-transform:uppercase; color:var(--red);}
+
+  /* shared */
+  .passage{background:#fff; border:1px solid var(--paper-line); border-radius:6px; padding:16px 18px; font-size:0.92rem; line-height:1.65; max-height:260px; overflow-y:auto;}
+  .q{margin:18px 0; padding-top:14px; border-top:1px dashed var(--paper-line);}
+  .q .qnum{font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--navy); margin-right:6px;}
+  .bubble-row{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;}
+  .bubble{
+    width:36px; height:36px; border-radius:50%; border:1.5px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    font-family:'IBM Plex Mono',monospace; font-size:0.8rem; background:#fff;
+  }
+  .bubble.selected{background:var(--navy); color:#fff; border-color:var(--navy);}
+  input[type=text]{
+    font-family:'IBM Plex Sans',sans-serif; padding:7px 10px; border:1px solid var(--paper-line); border-radius:4px; font-size:0.9rem; width:220px;
+  }
+  textarea{
+    width:100%; min-height:220px; font-family:'IBM Plex Sans',sans-serif; font-size:0.92rem; line-height:1.6;
+    border:1px solid var(--paper-line); border-radius:6px; padding:14px; resize:vertical;
+  }
+  .btn{
+    font-family:'IBM Plex Mono',monospace; font-size:0.75rem; letter-spacing:1px; text-transform:uppercase;
+    background:var(--navy); color:#fff; border:none; padding:11px 20px; border-radius:5px; cursor:pointer;
+  }
+  .btn:hover{background:var(--navy-soft);}
+  .btn.secondary{background:transparent; color:var(--navy); border:1.5px solid var(--navy);}
+  .btn.secondary:hover{background:#eef1f6;}
+  .btn:disabled{opacity:0.45; cursor:not-allowed;}
+  .toolbar{display:flex; gap:10px; align-items:center; margin-top:16px; flex-wrap:wrap;}
+  .wordcount{font-family:'IBM Plex Mono',monospace; font-size:0.75rem; color:var(--navy-soft);}
+
+  .stamp{
+    display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+    width:120px; height:120px; border:3px solid var(--red); border-radius:50%; color:var(--red);
+    transform:rotate(-8deg); font-family:'Spectral',serif; margin:14px 0;
+  }
+  .stamp .band{font-size:2rem; font-weight:700; line-height:1;}
+  .stamp .lbl{font-family:'IBM Plex Mono',monospace; font-size:0.55rem; letter-spacing:1.5px; text-transform:uppercase; margin-top:2px;}
+
+  .result-box{margin-top:18px; padding:16px 18px; background:#fff; border:1px solid var(--paper-line); border-radius:6px;}
+  .feedback-box{margin-top:16px; padding:16px 18px; background:#fff; border-left:4px solid var(--olive); border-radius:0 6px 6px 0; white-space:pre-wrap; font-size:0.88rem; line-height:1.6;}
+  .feedback-box.loading{color:var(--navy-soft); font-style:italic;}
+
+  .cue-card{background:#fff; border:1px solid var(--ink); border-radius:6px; padding:18px 20px; margin:14px 0;}
+  .cue-card h4{margin:0 0 10px; font-family:'Spectral',serif;}
+  .cue-card ul{margin:0; padding-left:18px; font-size:0.9rem;}
+  .prep-timer{font-family:'IBM Plex Mono',monospace; font-size:2.2rem; color:var(--red); text-align:center; margin:10px 0;}
+
+  footer.note{margin-top:34px; font-size:0.78rem; color:#7c8695; text-align:center;}
+
+  @media (max-width:640px){
+    .card-grid{grid-template-columns:1fr;}
+    .score-strip{grid-template-columns:repeat(5,1fr); font-size:0.8rem;}
+    section.panel{padding:18px 16px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="title"><small>Mock Test Studio</small>IELTS Prep</div>
+    <div id="clock" class="hidden">--:--</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="home">Home</button>
+    <button class="tab-btn" data-tab="listening">Listening</button>
+    <button class="tab-btn" data-tab="reading">Reading</button>
+    <button class="tab-btn" data-tab="writing">Writing</button>
+    <button class="tab-btn" data-tab="speaking">Speaking</button>
+  </nav>
+
+  <!-- HOME -->
+  <section class="panel active" id="home">
+    <p class="eyebrow">Overview</p>
+    <h2>Your last sitting</h2>
+    <div class="score-strip">
+      <div class="score-cell"><div class="k">Listening</div><div class="v">7.5</div></div>
+      <div class="score-cell"><div class="k">Reading</div><div class="v">7.5</div></div>
+      <div class="score-cell"><div class="k">Writing</div><div class="v">6.5</div></div>
+      <div class="score-cell"><div class="k">Speaking</div><div class="v">6.5</div></div>
+      <div class="score-cell overall"><div class="k">Overall</div><div class="v">7.0</div></div>
+    </div>
+    <p class="lead">Writing is your biggest gap right now, so the Writing section here includes AI examiner feedback in Uzbek — everything else is quick practice to keep the other three skills warm.</p>
+    <div class="card-grid">
+      <div class="skill-card" data-goto="listening"><h3>Listening</h3><p>Short talk read aloud by your browser, then a note-completion task.</p><span class="tag">~8 min</span></div>
+      <div class="skill-card" data-goto="reading"><h3>Reading</h3><p>One passage, 10 questions, real IELTS-style answer bubbles.</p><span class="tag">~15 min</span></div>
+      <div class="skill-card" data-goto="writing"><h3>Writing</h3><p>Task 1 + Task 2 with word count and Uzbek-language AI feedback.</p><span class="tag">Priority skill</span></div>
+      <div class="skill-card" data-goto="speaking"><h3>Speaking</h3><p>Part 1–3 prompts with a real cue-card prep/speak timer.</p><span class="tag">~11 min</span></div>
+    </div>
+  </section>
+
+  <!-- LISTENING -->
+  <section class="panel" id="listening">
+    <p class="eyebrow">Section 1 · Note completion</p>
+    <h2>Library membership call</h2>
+    <p class="lead">Press play — your browser will read the conversation aloud once. Listen for the missing details, then fill the notes below.</p>
+    <div class="toolbar">
+      <button class="btn" id="playAudio">▶ Play conversation</button>
+      <span class="wordcount" id="audioStatus">Not played yet</span>
+    </div>
+
+    <div class="passage" style="margin-top:16px;">
+      <strong>Notes — Riverside Community Library</strong><br><br>
+      Membership type: Student<br>
+      Annual fee: £ <input type="text" id="l1" style="width:70px"><br>
+      Valid ID required: Student card and <input type="text" id="l2" style="width:140px"><br>
+      Library open until: <input type="text" id="l3" style="width:80px"> on weekdays<br>
+      Late return fine: <input type="text" id="l4" style="width:70px"> per day<br>
+      Membership card ready in: <input type="text" id="l5" style="width:90px">
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="checkListening">Check answers</button>
+    </div>
+    <div class="result-box" id="listeningResult" style="display:none;"></div>
+  </section>
+
+  <!-- READING -->
+  <section class="panel" id="reading">
+    <p class="eyebrow">Section 2 · Academic passage <span id="readTimerLabel"></span></p>
+    <h2>Urban Green Spaces and Public Health</h2>
+    <div class="passage">
+      A growing body of research links access to urban green space — parks, tree-lined streets, community gardens — with measurable improvements in physical and mental health. Studies across several major cities have found that residents living within 300 metres of a park report lower stress levels and higher rates of regular physical activity than those without nearby green areas.<br><br>
+      Beyond individual wellbeing, vegetation cover also moderates the "urban heat island" effect, in which built-up areas absorb and retain more heat than surrounding rural land. Trees and grass lower surface temperatures through shade and evapotranspiration, which can reduce peak summer temperatures in a neighbourhood by several degrees.<br><br>
+      However, access to green space is not distributed equally. In many cities, lower-income districts have significantly less tree canopy and fewer parks per resident than wealthier areas, a pattern researchers have termed the "green space gap." Some city governments have begun tying new park investment explicitly to this gap, prioritising districts with the least existing coverage rather than distributing funding evenly across the whole city.
+    </div>
+
+    <div class="q"><span class="qnum">1</span>Park proximity is linked to lower stress and more physical activity.
+      <div class="bubble-row" data-q="1">
+        <div class="bubble" data-v="T">T</div><div class="bubble" data-v="F">F</div><div class="bubble" data-v="NG">NG</div>
+      </div>
+    </div>
+    <div class="q"><span class="qnum">2</span>The urban heat island effect is caused mainly by traffic emissions.
+      <div class="bubble-row" data-q="2">
+        <div class="bubble" data-v="T">T</div><div class="bubble" data-v="F">F</div><div class="bubble" data-v="NG">NG</div>
+      </div>
+    </div>
+    <div class="q"><span class="qnum">3</span>Every city now funds parks based on the green space gap.
+      <div class="bubble-row" data-q="3">
+        <div class="bubble" data-v="T">T</div><div class="bubble" data-v="F">F</div><div class="bubble" data-v="NG">NG</div>
+      </div>
+    </div>
+    <div class="q"><span class="qnum">4</span>Lower-income districts tend to have less tree canopy.
+      <div class="bubble-row" data-q="4">
+        <div class="bubble" data-v="T">T</div><div class="bubble" data-v="F">F</div><div class="bubble" data-v="NG">NG</div>
+      </div>
+    </div>
+    <div class="q"><span class="qnum">5</span>Trees cool neighbourhoods mainly through:
+      <div class="bubble-row" data-q="5">
+        <div class="bubble" data-v="A">A</div><div class="bubble" data-v="B">B</div><div class="bubble" data-v="C">C</div>
+      </div>
+      <p style="font-size:0.85rem;margin:6px 0 0 42px;color:#5a6675;">A) absorbing traffic noise &nbsp; B) shade and evapotranspiration &nbsp; C) reducing rainfall</p>
+    </div>
+    <div class="q"><span class="qnum">6</span>The term used for unequal park access is called the "___ gap."
+      <div style="margin-top:8px;"><input type="text" id="r6" placeholder="one word"></div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" id="startReading">Start 3-min timer</button>
+      <button class="btn secondary" id="submitReading">Submit answers</button>
+    </div>
+    <div class="result-box" id="readingResult" style="display:none;"></div>
+  </section>
+
+  <!-- WRITING -->
+  <section class="panel" id="writing">
+    <p class="eyebrow">Task 1 · Report</p>
+    <h2>Household internet access</h2>
+    <p class="lead">The table below shows the percentage of households with internet access in four countries in 2015 and 2023. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.</p>
+    <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:0.88rem;">
+      <tr style="background:#e4dfcf;"><th style="padding:8px;border:1px solid var(--paper-line);">Country</th><th style="padding:8px;border:1px solid var(--paper-line);">2015 (%)</th><th style="padding:8px;border:1px solid var(--paper-line);">2023 (%)</th></tr>
+      <tr><td style="padding:8px;border:1px solid var(--paper-line);">Uzbekistan</td><td style="padding:8px;border:1px solid var(--paper-line);">46</td><td style="padding:8px;border:1px solid var(--paper-line);">88</td></tr>
+      <tr><td style="padding:8px;border:1px solid var(--paper-line);">South Korea</td><td style="padding:8px;border:1px solid var(--paper-line);">89</td><td style="padding:8px;border:1px solid var(--paper-line);">98</td></tr>
+      <tr><td style="padding:8px;border:1px solid var(--paper-line);">Brazil</td><td style="padding:8px;border:1px solid var(--paper-line);">58</td><td style="padding:8px;border:1px solid var(--paper-line);">84</td></tr>
+      <tr><td style="padding:8px;border:1px solid var(--paper-line);">Nigeria</td><td style="padding:8px;border:1px solid var(--paper-line);">21</td><td style="padding:8px;border:1px solid var(--paper-line);">42</td></tr>
+    </table>
+    <textarea id="task1text" placeholder="Write your Task 1 response here..."></textarea>
+    <div class="toolbar">
+      <span class="wordcount" id="task1count">0 words</span>
+      <button class="btn" id="task1feedback">Get AI examiner feedback</button>
+    </div>
+    <div class="feedback-box" id="task1fb" style="display:none;"></div>
+
+    <hr style="margin:32px 0;border:none;border-top:1px dashed var(--paper-line);">
+
+    <p class="eyebrow">Task 2 · Essay</p>
+    <h2>Compulsory community service</h2>
+    <p class="lead">Some people believe that unpaid community service should be a compulsory part of every high school programme. To what extent do you agree or disagree? Write at least 250 words.</p>
+    <textarea id="task2text" placeholder="Write your Task 2 response here..."></textarea>
+    <div class="toolbar">
+      <span class="wordcount" id="task2count">0 words</span>
+      <button class="btn" id="task2feedback">Get AI examiner feedback</button>
+    </div>
+    <div class="feedback-box" id="task2fb" style="display:none;"></div>
+  </section>
+
+  <!-- SPEAKING -->
+  <section class="panel" id="speaking">
+    <p class="eyebrow">Part 1 · Introduction</p>
+    <h2>Warm-up questions</h2>
+    <div class="cue-card">
+      <ul>
+        <li>What do you usually do in your free time?</li>
+        <li>Do you prefer studying alone or in a group? Why?</li>
+        <li>What is a skill you would like to learn in the future?</li>
+      </ul>
+    </div>
+
+    <p class="eyebrow" style="margin-top:26px;">Part 2 · Cue card</p>
+    <div class="cue-card">
+      <h4>Describe a book that made a strong impression on you.</h4>
+      <ul>
+        <li>What the book was about</li>
+        <li>When you read it</li>
+        <li>Why it made an impression on you</li>
+      </ul>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="startPrep">Start 1-min prep</button>
+      <button class="btn secondary" id="startSpeak" disabled>Start 2-min speaking</button>
+    </div>
+    <div class="prep-timer" id="speakTimer"></div>
+
+    <p class="eyebrow" style="margin-top:26px;">Part 3 · Discussion</p>
+    <div class="cue-card">
+      <ul>
+        <li>Do you think people read fewer books now than in the past? Why?</li>
+        <li>Should schools require students to read a certain number of books per year?</li>
+        <li>How might reading habits change in the next 20 years?</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="note">Practice content generated for study purposes — not affiliated with the British Council or IDP.</footer>
+</div>
+
+<script>
+// ---- Tabs ----
+const tabBtns = document.querySelectorAll('.tab-btn');
+const panels = document.querySelectorAll('.panel');
+function goTo(name){
+  tabBtns.forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  panels.forEach(p=>p.classList.toggle('active', p.id===name));
+}
+tabBtns.forEach(b=>b.addEventListener('click', ()=>goTo(b.dataset.tab)));
+document.querySelectorAll('.skill-card').forEach(c=>c.addEventListener('click', ()=>goTo(c.dataset.goto)));
+
+// ---- Bubble selection (Reading) ----
+document.querySelectorAll('.bubble-row').forEach(row=>{
+  row.querySelectorAll('.bubble').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      row.querySelectorAll('.bubble').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+    });
+  });
+});
+
+// ---- Reading timer ----
+let readInterval=null, readSeconds=180;
+document.getElementById('startReading').addEventListener('click', ()=>{
+  clearInterval(readInterval);
+  readSeconds=180;
+  const clock=document.getElementById('clock');
+  clock.classList.remove('hidden');
+  readInterval=setInterval(()=>{
+    readSeconds--;
+    const m=Math.floor(readSeconds/60), s=readSeconds%60;
+    clock.textContent = m+':'+String(s).padStart(2,'0');
+    if(readSeconds<=0){ clearInterval(readInterval); clock.textContent='0:00'; }
+  },1000);
+});
+
+document.getElementById('submitReading').addEventListener('click', ()=>{
+  const answers = {1:'T',2:'F',3:'F',4:'T',5:'B'};
+  let correct=0, total=6;
+  for(let i=1;i<=5;i++){
+    const row=document.querySelector('.bubble-row[data-q="'+i+'"]');
+    const sel=row.querySelector('.bubble.selected');
+    if(sel && sel.dataset.v===answers[i]) correct++;
+  }
+  const r6=document.getElementById('r6').value.trim().toLowerCase();
+  if(r6==='green' || r6==='green space') correct++;
+
+  const bandMap={10:9,9:8,8:7.5,7:7,6:6.5,5:6,4:5.5,3:5,2:4.5,1:4,0:4};
+  const scaledCorrect = Math.round((correct/total)*10); // scale 6 Qs to a /10-style estimate
+  const band = bandMap[scaledCorrect] ?? 4;
+
+  document.getElementById('readingResult').style.display='block';
+  document.getElementById('readingResult').innerHTML =
+    '<strong>'+correct+' / '+total+' correct</strong><br>Rough band estimate: <strong>'+band+'</strong> — full tests use 40 questions, so treat this as a directional signal only.';
+});
+
+// ---- Listening: speechSynthesis + check ----
+const listeningScript = "Good afternoon, Riverside Community Library, how can I help? Hi, I'd like to ask about student membership. Sure — the annual fee for students is twelve pounds. You'll need to bring your student card and a recent utility bill as proof of address. We're open until nine PM on weekdays. Just a reminder, the late return fine is twenty pence per day. Once we've processed your application, your membership card will be ready in three working days.";
+const answersL = {l1:'12', l2:'a recent utility bill', l3:'9', l4:'20p', l5:'3 working days'};
+
+document.getElementById('playAudio').addEventListener('click', ()=>{
+  const status=document.getElementById('audioStatus');
+  if('speechSynthesis' in window){
+    const utter = new SpeechSynthesisUtterance(listeningScript);
+    utter.rate = 0.95;
+    status.textContent = 'Playing...';
+    utter.onend = ()=> status.textContent = 'Finished — fill in the notes.';
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  } else {
+    status.textContent = 'Speech not supported in this browser — read the transcript instead.';
+  }
+});
+
+document.getElementById('checkListening').addEventListener('click', ()=>{
+  let correct=0, total=5;
+  Object.keys(answersL).forEach(id=>{
+    const val=document.getElementById(id).value.trim().toLowerCase();
+    if(val===answersL[id].toLowerCase() || (id==='l4' && (val==='20'||val==='20 pence'))) correct++;
+  });
+  document.getElementById('listeningResult').style.display='block';
+  document.getElementById('listeningResult').innerHTML = '<strong>'+correct+' / '+total+' correct</strong>';
+});
+
+// ---- Writing word counts ----
+function wireCounter(taId, countId){
+  const ta=document.getElementById(taId), c=document.getElementById(countId);
+  ta.addEventListener('input', ()=>{
+    const words = ta.value.trim().split(/\s+/).filter(Boolean).length;
+    c.textContent = words + ' words';
+  });
+}
+wireCounter('task1text','task1count');
+wireCounter('task2text','task2count');
+
+// ---- AI feedback via Anthropic API ----
+async function getFeedback(taskLabel, prompt, essay, fbBoxId, btnId){
+  const fbBox=document.getElementById(fbBoxId);
+  const btn=document.getElementById(btnId);
+  if(!essay || essay.trim().split(/\s+/).length<15){
+    fbBox.style.display='block';
+    fbBox.className='feedback-box';
+    fbBox.textContent='Javobingiz juda qisqa — avval yozib bo\'ling, keyin fikr-mulohaza so\'rang.';
+    return;
+  }
+  btn.disabled=true;
+  fbBox.style.display='block';
+  fbBox.className='feedback-box loading';
+  fbBox.textContent='Baholanmoqda...';
+  try{
+    const res = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-6",
+        max_tokens:1000,
+        messages:[{role:"user", content:
+          "You are an experienced IELTS examiner. Task: "+taskLabel+". Prompt: \""+prompt+"\". Here is the candidate's response:\n\n"+essay+
+          "\n\nGive band score estimates (Task Achievement/Response, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy, and an overall band out of 9), plus 3-4 concrete, specific improvement points referencing their actual sentences. Write the entire feedback in Uzbek (O'zbek tilida), in a warm but honest and direct tone. Keep it under 220 words."
+        }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.map(b=>b.text||'').join('\n');
+    fbBox.className='feedback-box';
+    fbBox.textContent = text || 'Fikr-mulohaza olishda xatolik yuz berdi.';
+  }catch(e){
+    fbBox.className='feedback-box';
+    fbBox.textContent='Xatolik: fikr-mulohazani olib bo\'lmadi. Birozdan so\'ng qayta urinib ko\'ring.';
+  }
+  btn.disabled=false;
+}
+document.getElementById('task1feedback').addEventListener('click', ()=>{
+  getFeedback('Writing Task 1', 'Household internet access table', document.getElementById('task1text').value, 'task1fb','task1feedback');
+});
+document.getElementById('task2feedback').addEventListener('click', ()=>{
+  getFeedback('Writing Task 2', 'Compulsory community service in high school', document.getElementById('task2text').value, 'task2fb','task2feedback');
+});
+
+// ---- Speaking timers ----
+let prepInterval=null, speakInterval=null;
+document.getElementById('startPrep').addEventListener('click', (e)=>{
+  clearInterval(prepInterval);
+  let t=60;
+  const disp=document.getElementById('speakTimer');
+  const speakBtn=document.getElementById('startSpeak');
+  speakBtn.disabled=true;
+  e.target.disabled=true;
+  disp.textContent='0:'+String(t).padStart(2,'0');
+  prepInterval=setInterval(()=>{
+    t--;
+    disp.textContent='0:'+String(t).padStart(2,'0');
+    if(t<=0){
+      clearInterval(prepInterval);
+      disp.textContent='Prep over — start speaking';
+      speakBtn.disabled=false;
+      e.target.disabled=false;
+    }
+  },1000);
+});
+document.getElementById('startSpeak').addEventListener('click', ()=>{
+  clearInterval(speakInterval);
+  let t=120;
+  const disp=document.getElementById('speakTimer');
+  speakInterval=setInterval(()=>{
+    t--;
+    const m=Math.floor(t/60), s=t%60;
+    disp.textContent=m+':'+String(s).padStart(2,'0');
+    if(t<=0){
+      clearInterval(speakInterval);
+      disp.textContent='Time\'s up';
+    }
+  },1000);
+});
+</script>
+</body>
+</html>
